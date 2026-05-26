@@ -1,0 +1,7 @@
+essentia>=2.1b6
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+pystray>=0.19.4
+Pillow>=10.0.0
+python-multipart>=0.0.9
+numpy>=1.24.0
