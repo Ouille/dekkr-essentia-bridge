@@ -27,6 +27,8 @@ POST /analyze  → multipart/form-data (file=<audio>)
 
 ## Build
 
+> **Prérequis :** Python **3.10** (Essentia ne supporte pas Python 3.11+ sur Windows)
+
 ```bash
 pip install -r requirements.txt pyinstaller
 pyinstaller build.spec
