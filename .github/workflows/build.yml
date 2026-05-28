@@ -1,4 +1,4 @@
-name: Build Windows .exe
+name: Build Lite .exe
 
 on:
   push:
@@ -17,42 +17,48 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.10
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.11"
           architecture: "x64"
 
       - name: Install dependencies
+        working-directory: lite
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller
           pip install -r requirements.txt
 
       - name: Build .exe with PyInstaller
+        working-directory: lite
         run: pyinstaller build.spec
 
       - name: Verify .exe exists
         run: |
-          if (!(Test-Path "dist\dekkr-essentia-bridge.exe")) {
+          if (!(Test-Path "lite\dist\dekkr-essentia-bridge-lite.exe")) {
             Write-Error "Build failed: .exe not found"
             exit 1
           }
-          Write-Output "Build OK: $(Get-Item 'dist\dekkr-essentia-bridge.exe' | Select-Object -ExpandProperty Length) bytes"
+          Write-Output "Build OK: $(Get-Item 'lite\dist\dekkr-essentia-bridge-lite.exe' | Select-Object -ExpandProperty Length) bytes"
         shell: pwsh
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/dekkr-essentia-bridge.exe
+          files: lite/dist/dekkr-essentia-bridge-lite.exe
           name: "DekkR Essentia Bridge ${{ github.ref_name }}"
           body: |
-            ## Installation
+            ## Installation (variante Lite)
 
-            1. Téléchargez `dekkr-essentia-bridge.exe`
+            1. Téléchargez `dekkr-essentia-bridge-lite.exe`
             2. Double-cliquez pour lancer (aucune installation requise)
-            3. Une icône verte apparaît dans la barre système — DekkR peut maintenant utiliser l'analyse locale
+            3. Une icône verte apparaît dans la barre système — DekkR utilise l'analyse locale (librosa)
+
+            ## Variante Pro (Essentia)
+
+            Voir `pro/docker-compose.yml` dans le repo pour l'installation via Docker Desktop.
 
             ## Changements
 

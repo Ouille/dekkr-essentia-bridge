@@ -1,0 +1,6 @@
+services:
+  essentia-bridge:
+    build: .
+    ports:
+      - "7430:7430"
+    restart: unless-stopped
