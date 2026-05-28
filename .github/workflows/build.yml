@@ -43,6 +43,12 @@ jobs:
           Write-Output "Build OK: $(Get-Item 'lite\dist\dekkr-essentia-bridge-lite.exe' | Select-Object -ExpandProperty Length) bytes"
         shell: pwsh
 
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dekkr-essentia-bridge-lite
+          path: lite/dist/dekkr-essentia-bridge-lite.exe
+
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
