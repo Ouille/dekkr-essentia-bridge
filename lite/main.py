@@ -28,6 +28,7 @@ def _start_server(cfg) -> threading.Thread:
         host="127.0.0.1",
         port=cfg.port,
         log_level="warning",
+        log_config=None,   # évite AttributeError isatty() quand stdout=None (PyInstaller)
         loop="asyncio",
     )
     uv_server = uvicorn.Server(uv_config)
