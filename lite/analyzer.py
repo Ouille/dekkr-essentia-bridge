@@ -34,7 +34,8 @@ def analyze(audio_bytes: bytes, filename: str) -> dict:
 
         # BPM + beats
         tempo, beat_frames = librosa.beat.beat_track(y=audio, sr=sr)
-        bpm = float(tempo)
+        # librosa >= 0.10 peut retourner tempo comme array shape (1,) — normaliser
+        bpm = float(np.asarray(tempo).ravel()[0])
         beats = librosa.frames_to_time(beat_frames, sr=sr)
 
         while bpm < 90 and bpm > 0:
@@ -44,7 +45,7 @@ def analyze(audio_bytes: bytes, filename: str) -> dict:
 
         if len(beats) > 1:
             intervals = np.diff(beats)
-            bpm_confidence = float(1.0 - min(np.std(intervals) / (np.mean(intervals) + 1e-9), 1.0))
+            bpm_confidence = float(1.0 - float(np.minimum(np.std(intervals) / (np.mean(intervals) + 1e-9), 1.0)))
         else:
             bpm_confidence = 0.5
 
