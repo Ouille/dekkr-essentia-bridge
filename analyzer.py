@@ -59,6 +59,7 @@ def analyze(audio_bytes: bytes, filename: str) -> dict:
             "cue_points": cue_points,
             "duration": round(float(duration), 3),
             "analysis_version": VERSION,
+            "engine": "essentia",
         }
     finally:
         os.unlink(tmp_path)
