@@ -32,16 +32,32 @@ def analyze(audio_bytes: bytes, filename: str) -> dict:
         audio, sr = librosa.load(tmp_path, sr=SAMPLE_RATE, mono=True)
         duration = len(audio) / sr
 
-        # BPM + beats
-        tempo, beat_frames = librosa.beat.beat_track(y=audio, sr=sr)
-        # librosa >= 0.10 peut retourner tempo comme array shape (1,) — normaliser
-        bpm = float(np.asarray(tempo).ravel()[0])
-        beats = librosa.frames_to_time(beat_frames, sr=sr)
+        # BPM + beats — approche 2 étapes optimisée musique électronique 95-190 BPM
+        hop_length = 512
+        onset_env = librosa.onset.onset_strength(y=audio, sr=sr, hop_length=hop_length)
 
-        while bpm < 90 and bpm > 0:
+        # Étape 1 : estimation tempo global via médiane (robuste aux transitions et breaks)
+        bpm = float(librosa.feature.tempo(
+            onset_envelope=onset_env, sr=sr,
+            hop_length=hop_length,
+            aggregate=np.median,
+        )[0])
+
+        # Normaliser dans la plage 95-190 BPM (électro)
+        while bpm < 95 and bpm > 0:
             bpm *= 2
-        while bpm > 180:
+        while bpm > 190:
             bpm /= 2
+
+        # Étape 2 : positions des beats avec ce BPM comme prior
+        # tightness=80 (défaut 100) : tolère mieux les légères variations de tempo
+        _, beat_frames = librosa.beat.beat_track(
+            onset_envelope=onset_env, sr=sr,
+            hop_length=hop_length,
+            start_bpm=bpm,
+            tightness=80,
+        )
+        beats = librosa.frames_to_time(beat_frames, sr=sr, hop_length=hop_length)
 
         if len(beats) > 1:
             intervals = np.diff(beats)
